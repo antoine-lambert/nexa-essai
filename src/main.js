@@ -645,6 +645,21 @@ bPresse.addEventListener('click', () => {
   lire(!presse.lit); Promise.resolve(sound.unlock()).then(() => sound.contact());
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { lire(false); deplier(false); } });
+// Après un appui long, un téléphone n'envoie pas toujours de clic : le lever du doigt le remplace, et le clic tardif est ignoré.
+// La carte et la tirette ont leurs propres gestes.
+let doigt = null, remplace = -1e9;
+document.addEventListener('pointerdown', e => {
+  const b = e.pointerType !== 'mouse' && e.isPrimary && e.target.closest('button:not(#carte, #tirette)');
+  doigt = b ? { b, t: performance.now() } : null;
+});
+document.addEventListener('pointercancel', () => { doigt = null; });
+document.addEventListener('pointerup', e => {
+  const d = doigt; doigt = null;
+  if (!d || !e.isPrimary || performance.now() - d.t < 300 || !d.b.contains(document.elementFromPoint(e.clientX, e.clientY))) return;
+  remplace = performance.now(); d.b.click();
+});
+document.addEventListener('click', e => { if (e.isTrusted && e.detail && performance.now() - remplace < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener('contextmenu', e => { if (e.target.closest('button')) e.preventDefault(); });
 $('reprendre').addEventListener('click', arrive);
 $('commencer').addEventListener('click', begin);
 const toggle = () => {

@@ -147,6 +147,7 @@ body:not([data-phase=poste]) #jour { visibility: hidden; }
 #commencer { justify-self: start; margin-top: 12px; }
 #fin #reprendre { width: auto; margin-top: 16px; }
 /* Petite plaque de verre, comme « Presse ». Pas de backdrop-filter : le voile de l'écran floute déjà la table. */
+#suivant, #motifs button, #reprendre, #commencer { touch-action: none; }
 #reprendre, #commencer { min-height: 52px; padding: 0 28px; border-radius: 18px; pointer-events: auto; background: rgba(255, 255, 255, .5); text-shadow: 0 1px 0 rgba(255, 255, 255, .8);
   box-shadow: inset 2px 2px 1px -.5px #fff, inset -1px -1px 1px rgba(62, 72, 66, .2), 0 1px 2px rgba(60, 66, 60, .16), 3px 7px 16px -3px rgba(60, 66, 60, .26); }
 .sombre :is(#reprendre, #commencer) { background: rgba(255, 255, 255, .21); text-shadow: 0 -1px 0 rgba(0, 0, 0, .45);
