@@ -1,7 +1,7 @@
 :root { color-scheme: light; --ink: #1e2424; --soft: #59605e; --fort: #3f4a46; --cours: #8c938f; --vide: #cfd1cb; --voile: rgba(238, 238, 234, .62); }
 .sombre { --ink: #f1f2ee; --soft: #bcc2be; --fort: #eceee9; --cours: #a4aba7; --vide: #575d5a; --voile: rgba(34, 36, 36, .5); }
 /* Le panneau et les pastilles restent clairs sur tous les plans de travail. */
-#panneau, #registre, #suivant.fort, #reprendre, #commencer, #motifs button { --ink: #1e2424; --soft: #59605e; --fort: #3f4a46; color: var(--ink); }
+#panneau, #registre, #suivant.fort, #motifs button { --ink: #1e2424; --soft: #59605e; --fort: #3f4a46; color: var(--ink); }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
 body { margin: 0; overflow: hidden; overscroll-behavior: none; background: #ebebe8; color: var(--ink);
@@ -146,7 +146,14 @@ body:not([data-phase=poste]) #jour { visibility: hidden; }
 #fin p { margin: 0; text-wrap: balance; color: var(--soft); }
 #commencer { justify-self: start; margin-top: 12px; }
 #fin #reprendre { width: auto; margin-top: 16px; }
-#reprendre, #commencer { min-height: 52px; padding: 0 28px; border-radius: 26px; background: rgba(252, 252, 249, .85); box-shadow: 0 6px 22px rgba(60, 66, 60, .16), inset 0 0 0 1px #fff; pointer-events: auto; }
+/* Petite plaque de verre, comme « Presse ». Pas de backdrop-filter : le voile de l'écran floute déjà la table. */
+#reprendre, #commencer { min-height: 52px; padding: 0 28px; border-radius: 18px; pointer-events: auto; background: rgba(255, 255, 255, .5); text-shadow: 0 1px 0 rgba(255, 255, 255, .8);
+  box-shadow: inset 2px 2px 1px -.5px #fff, inset -1px -1px 1px rgba(62, 72, 66, .2), 0 1px 2px rgba(60, 66, 60, .16), 3px 7px 16px -3px rgba(60, 66, 60, .26); }
+.sombre :is(#reprendre, #commencer) { background: rgba(255, 255, 255, .21); text-shadow: 0 -1px 0 rgba(0, 0, 0, .45);
+  box-shadow: inset 1.5px 1.5px 1px -.5px rgba(255, 255, 255, .42), inset -1px -1px 1px rgba(0, 0, 0, .3), 0 1px 2px rgba(0, 0, 0, .3), 3px 7px 16px -3px rgba(0, 0, 0, .45); }
+:is(#reprendre, #commencer):active { transform: scale(.982); transition-duration: .08s; box-shadow: inset 1px 2px 4px rgba(62, 72, 66, .3), inset -1px -1px 0 rgba(255, 255, 255, .85); }
+.sombre :is(#reprendre, #commencer):active { box-shadow: inset 1px 2px 4px rgba(0, 0, 0, .5), inset -1px -1px 0 rgba(255, 255, 255, .28); }
+:is(#reprendre, #commencer):focus-visible { outline-offset: 3px; }
 header { z-index: 1; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 0 20px; }
 header > * { transition: opacity .35s; }
 .dessus header > * { opacity: 0; transition: opacity .12s; }
@@ -184,4 +191,4 @@ input[type=range] { grid-column: 1 / -1; width: 100%; height: 36px; margin: 0; a
 #mesures, #copie { margin: 10px 0 4px; font-size: 14px; color: var(--soft); user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions button { background: #e3e5df; border-radius: 22px; padding: 0 18px; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } :is(#reprendre, #commencer):active { transform: none; } }
