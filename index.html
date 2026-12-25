@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Nexa, prototype</title>
+<meta name="claude:search" content="Prototype tactile d'un jeu : dans le rôle d'un opérateur, on traite des journées de huit dossiers fictifs. Deux fragments de verre givré, portant chacun une donnée, se rapprochent du doigt jusqu'à fusionner. On signe en maintenant le doigt, ou l'on écarte un fragment pour signaler une anomalie. Un bilan suit chaque journée, puis la presse locale se lit, si l'on veut, dans un second espace. Réglages de l'attraction, du son et de la vibration. Blanc minéral, sobre, en portrait.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#ebebe8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500&family=Newsreader:opsz,wght@18,400;18,500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-phase="profil">
+<canvas id="scene" role="img" aria-label="Deux fragments de verre à rapprocher du doigt"></canvas>
+<header><span>Nexa</span><div id="file" role="img"></div><p id="jour"></p><button id="regler" type="button" aria-expanded="false" aria-controls="panneau">Réglages</button></header>
+<section id="accueil"><b>Nexa</b><p>Anticiper pour mieux protéger.</p></section>
+<section id="bureau"><p id="service">Votre service</p><h1 id="titre-poste"></h1><p id="but"></p><p id="premier">Donnez votre avis sur les décisions de Nexa.</p></section>
+<button id="carte" type="button" aria-label="Se connecter au profil Agent 7-114"></button>
+<button id="presse" type="button" aria-expanded="false" aria-controls="lecture" hidden></button>
+<section id="lecture" aria-label="L’Estacade" hidden></section>
+<div id="finitions" class="finitions" role="group" aria-label="Finition du poste" hidden></div>
+<section id="dossier" aria-live="polite"><p id="personne"><b id="nom"></b><span id="fiche"></span></p><div><span id="mission"></span><span id="code"></span></div><div><span id="signe"></span></div><div><span id="fait"></span></div></section>
+<p id="objectif" aria-live="polite"><span id="confiance"></span><span id="decision"></span></p>
+<p id="suite" aria-live="polite"><span>Suite donnée à votre avis</span><b id="effet"></b></p>
+<footer><p id="indice" aria-live="polite"></p><button id="suivant" type="button">Signer</button><div id="motifs" role="group" aria-label="Motif de l’anomalie"></div></footer>
+<section id="panneau" hidden aria-label="Réglages">
+  <div class="tete"><h2>Réglages</h2><button id="fermer" type="button">Fermer</button></div>
+  <div id="finitions-r" class="finitions" role="group" aria-label="Finition"></div>
+  <div id="curseurs"></div>
+  <label class="case" for="r-calme"><span>Réduire les animations</span><input id="r-calme" type="checkbox"></label>
+  <p id="mesures"></p>
+  <div class="actions"><button id="copier" type="button">Copier réglages et relevé</button><button id="defaut" type="button">Rétablir</button><button id="avancer" type="button">Grade suivant (essai)</button><button id="sauter" type="button">Journée suivante (essai)</button><button id="nouveau" type="button">Nouvel agent</button></div>
+  <p id="copie" aria-live="polite"></p>
+</section>
+<section id="fin"><h1 id="titre-fin"></h1><p id="bilan"></p>
+  <ul id="avis" tabindex="0" aria-label="Avis de la journée"></ul>
+  <div class="resultat"><div id="pile" aria-hidden="true"></div><div class="score pas"><b id="score"></b><span>Fiabilité de Nexa</span></div></div>
+  <div class="grade pas"><div><span id="g1"></span><b id="gain"></b><span id="g2"></span></div><div class="piste"><i id="barre"></i></div><p id="promo" aria-live="polite"></p></div>
+  <p id="ouverture" class="pas">Votre poste s’agrandit. L’espace Presse est ouvert.</p>
+  <button id="reprendre" class="pas" type="button">Revenir au poste</button></section>
+<section id="registre" aria-label="Relevé de vos avis"><button id="tirette" type="button" aria-expanded="false" aria-controls="lignes">Relevé de vos avis</button><div id="lignes" tabindex="0"></div></section>
+<section id="prise"><p class="pas">Pour protéger les personnes, Nexa rapproche des données et décide.</p>
+  <p class="pas">La loi exige la validation d’un agent. Cet agent, c’est vous.</p>
+  <p class="pas">Rapprochez pour valider. Écartez ce qui vous semble douteux.</p>
+  <button id="commencer" class="pas" type="button">Prendre mon poste</button></section>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
