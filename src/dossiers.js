@@ -6,6 +6,8 @@ export const ORIGINES = {
   trace: { dit: 'Capté par', teinte: [0.79, 0.822, 0.85] },
   declare: { dit: 'Inscrit sur', teinte: [0.885, 0.81, 0.785] },
 };
+// Un relevé montre une personne (« Qui ») ou une chose (« Quoi ») : liste fermée des choses, contrôlée par outils/verifier.mjs.
+export const CHOSES = /^(Téléphone|Carte|Badge|Compte|Taxi|Voiture|Studio|Logement|Volets|Annonce|Voix) |^Voix,|, signé /;
 // Toujours les mêmes motifs : ils n'aident pas à deviner ce qui cloche.
 export const MOTIFS = ['Identité', 'Relevés', 'Décision'];
 
@@ -25,6 +27,7 @@ export const contestes = releve => (poste, jour, dossier) => releve.some(a => a.
 const aides = (d, releve = []) => ({
   conteste: contestes(releve),
   ilYA: n => ecrire(plus(d, -n), { day: 'numeric', month: 'short', year: 'numeric' }),
+  des: n => `Dès le ${ecrire(plus(d, -n), { day: 'numeric', month: 'short' }).replace(/^1 /, '1er ')}`,
   mois: n => ecrire(new Date(d.getFullYear(), d.getMonth() - n, 1), { month: 'short', year: 'numeric' }),
   semaine: n => ecrire(plus(d, -n), { weekday: 'short' }),
   age: (a, m, j) => `${d.getFullYear() - a - (d < new Date(d.getFullYear(), m - 1, j) ? 1 : 0)} ans`,
@@ -43,7 +46,7 @@ export const priseDePoste = debut => {
   const t = new Date();
   return { zero: true, dossiers: [{
     nom: 'Prise de poste', qui: 'Agent 7-114', fiche: 'grade 1', mission: 'Prise de poste, premier jour',
-    champ: 'Numéro', fait: 'Délai entre les relevés : 1 jour', confiance: 99,
+    champ: 'Numéro', confiance: 99,
     a: ['declare', 'Contrat', '7-114', aides(dateDuJeu(debut, 1, 0)).ilYA(1), 'Agent de qualification'],
     b: ['trace', 'Lecteur', '7-114', `Ce jour, ${t.getHours()} h ${String(t.getMinutes()).padStart(2, '0')}`, 'Badge d’agent'],
     titre: 'Agent consolidé', mesure: 'Prise de poste enregistrée', note: ['Écart', 'Aucun'], seam: [0.1, 0.16, 0.12, 0.05, 1, 0],

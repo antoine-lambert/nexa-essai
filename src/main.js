@@ -91,7 +91,9 @@ function placeCard() {
   if (!carte) return;
   const p = $('presse'), [, cy, w, h] = carte.map(v => v * cssUnit);
   Object.assign(p.style, { width: `${2 * w}px`, height: `${2 * h}px`, left: `${cssC[0] - w}px`, top: `${cssC[1] + cy - h}px` });
-  p.setAttribute('aria-expanded', String(presse.lit)); p.setAttribute('aria-label', presse.lit ? 'Refermer l’espace Presse' : `Ouvrir l’espace Presse, L’Estacade, ${presse.numero.date}`);
+  p.setAttribute('aria-expanded', String(presse.lit)); p.setAttribute('aria-label', presse.lit ? 'Refermer l’espace Presse' : `Ouvrir l’espace Presse, L’Estacade, ${presse.numero.date}${presse.numero.neuve ? ', nouvelle édition' : ''}`);
+  // Un numéro jamais lu entoure sa carte d'un halo bleu ; sans animations, il reste allumé.
+  p.classList.toggle('neuve', presse.numero.neuve && !presse.lit); p.classList.toggle('fixe', calmOn());
   $('lecture').hidden = !presse.lit;
 }
 // Les deux cartes du poste, en unités du monde : Traitement d'abord, Presse en bande fine dessous. En s'ouvrant (e : 0 à 1),
@@ -115,7 +117,7 @@ let since = 0, seps = 0;
 function show() {
   const d = file.dossiers[index];
   $('nom').textContent = d.qui; $('fiche').textContent = d.fiche ? `, ${d.fiche}` : '';
-  $('signe').textContent = d.signe ? `Signalement : ${d.signe}` : d.avant ? `Dossier précédent : ${d.avant}` : ''; $('fait').textContent = d.fait;
+  $('signe').textContent = d.signe ? `Signalement : ${d.signe}` : d.avant ? `Dossier précédent : ${d.avant}` : ''; $('fait').textContent = d.fait || '';
   const [, code, reste] = d.mission.match(/^([A-Z]-\d+), (.+)/) || [null, '', d.mission];
   $('mission').textContent = reste[0].toUpperCase() + reste.slice(1); $('code').textContent = code;
   $('confiance').textContent = `${d.decision ? 'Décision de Nexa, confiance' : 'Confiance'} ${d.confiance} %`;
@@ -161,15 +163,17 @@ function accueillir() {
   file = priseDePoste(career.debut); index = 0; setPhase('prise'); say('');
   const pas = [...$('prise').querySelectorAll('.pas')];
   pas.forEach(p => p.classList.remove('la'));
-  pas.forEach((p, i) => later(() => p.classList.add('la'), 500 + i * 1500));
+  // La mention du sujet vient avec le bouton : personne ne commence sans avoir pu la lire.
+  pas.forEach((p, i) => later(() => p.classList.add('la'), 500 + Math.min(i, 3) * 1500));
   wake();
 }
 function finish() {
   if (file.zero) { career.prise = releve[0].decision; arrive(); return; }
   setPhase('fin'); say('');
-  // La première semaine finie, le poste gagne l'espace Presse ; c'est dit une fois, comme un avantage.
-  const espace = file.derniere && file.poste === 1; $('ouverture').hidden = !espace; $('fin').classList.toggle('espace', !!espace);
   const r = career.terminer(apres(file.poste, file.jour)), s = releve.reduce((t, d) => t + d.secondes, 0);
+  // La première semaine finie, le poste gagne l'espace Presse ; c'est dit une fois, comme un avantage. Ensuite, chaque semaine annonce son numéro.
+  const espace = file.derniere && !!edition(career); $('ouverture').hidden = !espace; $('fin').classList.toggle('espace', espace);
+  $('ouverture').textContent = file.poste === 1 ? 'Votre poste s’agrandit. L’espace Presse est ouvert.' : 'Une nouvelle édition de L’Estacade vous attend.';
   $('titre-fin').textContent = file.derniere ? 'Semaine terminée' : `Jour ${file.jour + 1} sur ${file.jours} terminé`;
   $('bilan').textContent = file.derniere ? `${file.total} dossiers cette semaine` : `${r.total} dossiers traités en ${s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`}`;
   $('score').textContent = `${r.fiabilite} %`;
@@ -451,17 +455,16 @@ function arrive() {
   say(file.fini ? 'La suite est en préparation' : OUVRIR); wake();
 }
 // Finitions du poste, une de plus à chaque grade.
-// Sur le poste : celles qui sont débloquées. Dans les réglages : toutes, à tout moment.
+// Sur le poste : celles qui sont débloquées, sans leur nom. Dans les réglages : toutes, à tout moment.
 const choix = [$('finitions'), $('finitions-r')];
 function showFinitions() {
   const toutes = Object.entries(MATERIALS).sort((a, b) => a[1].grade - b[1].grade);
   const suivante = toutes.find(([, m]) => m.grade > career.grade)?.[1];
   const bouton = ([k, m]) => { const libre = m.grade <= career.grade;
     return `<button type="button" class="${k}" data-f="${k}" aria-label="${m.nom}${libre ? '' : `, grade ${m.grade}`}" aria-pressed="${k === career.finition}"${libre ? '' : ' disabled'}></button>`; };
-  const titre = `<p>Finition : ${MATERIALS[career.finition].nom}</p>`;
   choix[0].hidden = career.grade < 2;
-  choix[0].innerHTML = titre + toutes.filter(([, m]) => m.grade <= career.grade).map(bouton).join('');
-  choix[1].innerHTML = titre + toutes.map(bouton).join('') + (suivante ? `<p>Grade ${suivante.grade} : ${suivante.nom}</p>` : '');
+  choix[0].innerHTML = toutes.filter(([, m]) => m.grade <= career.grade).map(bouton).join('');
+  choix[1].innerHTML = `<p>Finition : ${MATERIALS[career.finition].nom}</p>` + toutes.map(bouton).join('') + (suivante ? `<p>Grade ${suivante.grade} : ${suivante.nom}</p>` : '');
 }
 choix.forEach(zone => zone.addEventListener('click', e => {
   const f = e.target.dataset.f;
@@ -476,7 +479,9 @@ function lire(on) {
   if (presse.lit === on) return;
   presse.lit = on; document.body.classList.toggle('lecture', on);
   if (on) presse.depuis = performance.now(); else career.lire({ presse: presse.numero.date, secondes: Math.round((performance.now() - presse.depuis) / 1000) });
-  placeCard(); wake();
+  // Refermé, le numéro n'est plus nouveau : la carte se redessine.
+  if (!on && phase === 'poste') drawInk(); else placeCard();
+  wake();
 }
 function openSpace() {
   if (phase !== 'poste' || tile.out || file.fini) return;

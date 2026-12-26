@@ -6,7 +6,9 @@ import { contestes, dateDuJeu } from './dossiers.js';
 const EDITIONS = {
   2: conteste => [
     ['Hiver visible', 'La Ville a remis 2 300 manteaux rouges aux écoliers, pour qu’on les voie bien au bord des routes.'],
-    ['Naissance', 'La petite fille née dans un taxi bleu, devant l’hôpital, s’appelle Yvonne, comme la conductrice.'],
+    ['Bonnet jaune', conteste(1, 3, 'Destination')
+      ? 'Un ancien boulanger, sorti en pleine nuit, n’a été retrouvé qu’au matin, transi. Soigné à l’Hôpital, il porte désormais un bracelet.'
+      : 'Un ancien boulanger, sorti en pleine nuit, a été ramené chez lui en vingt minutes, grâce à son bracelet.'],
     ['Retour en classe', conteste(1, 1, 'Destination')
       ? 'Cherché à la Gare Sud, l’enfant au manteau rouge a été retrouvé aux Salines dès le lendemain. Il a repris les cours.'
       : 'Cherché au Port Ouest, l’enfant au manteau rouge a été retrouvé aux Salines au bout de trois jours. Il a repris les cours.'],
@@ -16,7 +18,9 @@ const EDITIONS = {
     conteste(2, 1, 'Patrimoine')
       ? ['Compte retrouvé', 'M. Moreau, retraité des Bassins, a récupéré ses 38 400 euros après neuf jours. Sa banque évoque « un examen de routine ».']
       : ['Compte introuvable', 'M. Moreau, retraité des Bassins, n’a plus accès à ses 38 400 euros depuis trois semaines. Sa banque évoque « une consolidation d’identité ».'],
-    ['Conservatoire', `Le grand piano, restauré, sera joué dimanche. L’accordeur y a passé trois nuits. L’architecte de la salle ${conteste(1, 3, 'Identité') ? 'sera présente' : 's’est fait excuser'}.`],
+    ['Conservatoire', `Le grand piano, restauré, sera joué dimanche. L’accordeur y a passé trois nuits. ${conteste(1, 3, 'Identité')
+      ? 'L’architecte de la salle a quitté la ville. Elle demande que son nom ne soit pas imprimé.'
+      : 'La salle portera le nom de son architecte, Inès Delmas, 41 ans, tuée chez elle par son ancien conjoint.'}`],
   ],
 };
 const insecables = t => t.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/(\d) (?=\d)/g, '$1\u00a0').replace('M. ', 'M.\u00a0');
@@ -25,7 +29,8 @@ export function edition(career) {
   const ecrire = EDITIONS[career.poste];
   if (!ecrire) return null;
   const date = dateDuJeu(career.debut, career.poste, -3).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-  return { date, breves: ecrire(contestes(career.releve)).map(([t, x]) => [t, insecables(x)]) };
+  // neuve : jamais refermée après lecture. La carte s'éclaire ; la lecture reste facultative.
+  return { date, neuve: !career.releve.some(l => l.presse === date), breves: ecrire(contestes(career.releve)).map(([t, x]) => [t, insecables(x)]) };
 }
 
 export const POLICE = 'Newsreader, Georgia, serif';

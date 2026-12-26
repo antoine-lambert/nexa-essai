@@ -1,5 +1,5 @@
 import { PIV } from './physics.js';
-import { ORIGINES } from './dossiers.js';
+import { ORIGINES, CHOSES } from './dossiers.js';
 
 const L = -0.65, R = 0.65, C = -0.31;
 // Marge vide autour de chaque texte dans l'atlas, pour son relief.
@@ -7,25 +7,28 @@ const M = 0.012;
 // Avancées de la fusion où les textes qui sautent ont disparu, puis réapparaissent.
 const DEPART = 0.2, ARRIVEE = 0.88;
 // La fiche : quatre champs, toujours au même endroit. À la fusion, elle devient un tableau : un relevé par colonne,
-// et « Vu par », « Capté par » ou « Inscrit sur » ne sont plus que « Source ».
+// et « Vu par », « Capté par » ou « Inscrit sur » ne sont plus que « Source ». De même, « Congé » et « Fermés » ne sont plus que « Durée »,
+// et « Quoi » n'est plus que « Qui ».
 // src : place dans le fragment ; dst : place dans la donnée consolidée, sur la ligne de base. al : 0 gauche, 1 droite.
+// k : taille après la fusion ; « Dès le 28 sept. » se resserre un peu plus, pour tenir à deux par ligne.
 // saut : à la fusion, le texte s'efface puis se regrave à sa nouvelle place, au lieu de glisser à travers les autres.
 function layout(d) {
   const texte = (text, size, weight, tone, side, src, dst, o) => ({ text, size, weight, tone, side, src, dst, al: 0, a0: 1, a1: 1, ...o });
   const nom = (text, side, src, dst, o) => texte(text, 0.067, 400, 0.64, side, src, dst, o);
-  const fiche = (side, [origine, source, valeur, quand, qui], ys) => {
+  const fiche = (side, [origine, source, valeur, quand, qui, quoi], ys) => {
     const A = side < 0, col = { al1: A ? 0 : 1 }, x = A ? C : R, efface = { a1: 0, saut: 1 };
     return [
-      nom(d.champ, side, [L, ys[0]], [L, -0.225], A ? {} : efface), texte(valeur, 0.112, 400, 1, side, [C, ys[0]], [x, -0.225], { ...col, k: 0.78 }),
-      nom('Quand', side, [L, ys[1]], [L, -0.112], A ? {} : efface), texte(quand, 0.08, 400, 0.9, side, [C, ys[1]], [x, -0.112], { ...col, k: 0.9 }),
-      nom('Qui', side, [L, ys[2]], [L, 0.152], A ? { saut: 1 } : efface), texte(qui, 0.08, 400, 0.9, side, [C, ys[2]], [C, A ? 0.152 : 0.261], { k: 0.95, saut: 1 }),
+      nom(quoi || d.champ, side, [L, ys[0]], [L, -0.225], A && !quoi ? {} : efface), texte(valeur, 0.112, 400, 1, side, [C, ys[0]], [x, -0.225], { ...col, k: 0.78 }),
+      nom('Quand', side, [L, ys[1]], [L, -0.112], A ? {} : efface), texte(quand, 0.08, 400, 0.9, side, [C, ys[1]], [x, -0.112], { ...col, k: quand.startsWith('Dès') ? 0.84 : 0.9 }),
+      nom(CHOSES.test(qui) ? 'Quoi' : 'Qui', side, [L, ys[2]], [L, 0.152], efface), texte(qui, 0.08, 400, 0.9, side, [C, ys[2]], [C, A ? 0.152 : 0.261], { k: 0.95, saut: 1 }),
       nom(ORIGINES[origine].dit, side, [L, ys[3]], [L, -0.003], efface), texte(source, 0.08, 400, 0.9, side, [C, ys[3]], [x, -0.003], { ...col, k: 0.9, saut: 1 }),
     ];
   };
   const apparait = { a0: 0, saut: 1 }, fixe = (x, y) => [[x, y], [x, y]];
   return [
     ...fiche(-1, d.a, [-0.418, -0.314, -0.218, -0.122]), ...fiche(1, d.b, [0.262, 0.366, 0.462, 0.558]),
-    texte(d.decision || d.titre, 0.085, 500, 1, 0, ...fixe(L, -0.4), apparait), nom('Source', 0, ...fixe(L, -0.003), apparait),
+    texte(d.decision || d.titre, 0.085, 500, 1, 0, ...fixe(L, -0.4), apparait), nom('Source', 0, ...fixe(L, -0.003), apparait), nom('Qui', 0, ...fixe(L, 0.152), apparait),
+    ...(d.a[5] ? [nom(d.champ, 0, ...fixe(L, -0.225), apparait)] : []),
     nom(d.note[0], 0, ...fixe(L, 0.416), apparait), texte(d.note[1], 0.076, 400, 0.9, 0, ...fixe(C, 0.416), apparait),
   ];
 }
